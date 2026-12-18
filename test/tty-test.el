@@ -6,9 +6,9 @@
 
 ;; Drives the minibuffer with real key sequences, which `emacs --batch' cannot
 ;; do: it reads its own stdin, so a macro never reaches a minibuffer.  Run
-;; from this directory under a pty:
+;; from the top of the repository under a pty:
 ;;
-;;     ./tty-test.sh
+;;     test/tty-test.sh
 ;;
 ;; This is separate from run-tests.sh because it needs a terminal.  What it
 ;; covers that the batch tests cannot: that the prefill is selected and so
@@ -26,14 +26,11 @@
 
 ;;; Code:
 
-(add-to-list 'load-path (file-name-directory (or load-file-name buffer-file-name)))
+(add-to-list 'load-path
+             (expand-file-name ".." (file-name-directory (or load-file-name buffer-file-name))))
 (require 'csvdt)
 
-(setq csvdt-executable
-      (or (getenv "CSVDT")
-          (expand-file-name "../target/release/csvdt"
-                            (file-name-directory (or load-file-name
-                                                     buffer-file-name)))))
+(setq csvdt-executable (or (getenv "CSVDT") (executable-find "csvdt") "csvdt"))
 
 (defvar csvdt-tty-failures 0)
 (defvar csvdt-tty-log '())

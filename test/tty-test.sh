@@ -3,8 +3,8 @@
 # its own stdin, so a keyboard macro never reaches a minibuffer there.  Kept
 # separate from run-tests.sh for that reason.
 #
-#   ./tty-test.sh
-#   CSVDT=/path/to/csvdt ./tty-test.sh
+#   test/tty-test.sh
+#   CSVDT=/path/to/csvdt test/tty-test.sh
 set -euo pipefail
 
 cd "$(dirname "$0")"

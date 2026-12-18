@@ -2,11 +2,11 @@
 # Byte-compiles csvdt.el, treating any warning as a failure, then runs the
 # batch tests against a real csvdt.
 #
-#   ./run-tests.sh                  # uses ../target/release/csvdt
-#   CSVDT=/path/to/csvdt ./run-tests.sh
+#   test/run-tests.sh                  # uses the csvdt on the PATH
+#   CSVDT=/path/to/csvdt test/run-tests.sh
 set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 emacs=${EMACS:-emacs}
 if ! command -v "$emacs" >/dev/null; then
@@ -37,7 +37,7 @@ echo "== byte-compiles clean"
 # verdict and the one that sets the exit status are both in that tail. Wrapping
 # everything from the middle down in a `when nil' left Emacs exiting 0 with no
 # verdict at all, and this script passed it on.
-"$emacs" -Q --batch -l test-csvdt.el 2>&1 | tee "$report"
+"$emacs" -Q --batch -l test/test-csvdt.el 2>&1 | tee "$report"
 status=${PIPESTATUS[0]}
 if ! grep -qE '^(ALL PASS \(|ONLY |[0-9]+ FAILURE)' "$report"; then
     echo "== the tests ended without a verdict, so nothing here is proven" >&2

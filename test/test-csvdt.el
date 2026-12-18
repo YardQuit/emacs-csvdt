@@ -4,13 +4,13 @@
 
 ;;; Commentary:
 
-;; Run from this directory with:
+;; Run from the top of the repository with:
 ;;
-;;     ./run-tests.sh
+;;     test/run-tests.sh
 ;;
 ;; or against a particular binary:
 ;;
-;;     CSVDT=/path/to/csvdt ./run-tests.sh
+;;     CSVDT=/path/to/csvdt test/run-tests.sh
 ;;
 ;; These tests drive a real csvdt rather than a mock, since the whole point of
 ;; the package is that it asks the binary what it can do.  The one exception is
@@ -23,25 +23,25 @@
 (require 'cl-lib)
 
 (defvar test-csvdt-directory
-  (file-name-directory (or load-file-name buffer-file-name))
+  (file-name-as-directory
+   (expand-file-name ".." (file-name-directory (or load-file-name buffer-file-name))))
   "Directory holding csvdt.el, so the tests do not depend on the cwd.")
 
 (add-to-list 'load-path test-csvdt-directory)
 (require 'csvdt)
 
 (setq csvdt-executable
-      (or (getenv "CSVDT")
-          (expand-file-name "../target/release/csvdt" test-csvdt-directory)))
+      (or (getenv "CSVDT") (executable-find "csvdt") "csvdt"))
 
 (unless (file-executable-p csvdt-executable)
-  (message "No csvdt at %s -- build it, or set CSVDT" csvdt-executable)
+  (message "No csvdt at %s -- put one on the PATH, or set CSVDT" csvdt-executable)
   (kill-emacs 2))
 
 (defvar test-csvdt-failures 0)
 (defvar test-csvdt-ran 0
   "How many checks were reached.")
 
-(defconst test-csvdt-expected 304
+(defconst test-csvdt-expected 303
   "How many checks this file makes.
 Raise it with the count.  A run reporting fewer has not passed, whatever
 the ones it did reach said.
@@ -688,8 +688,8 @@ on printing ALL PASS and exiting 0, with nothing anywhere saying that
                                             symbol 'variable-documentation t)))
                     '("1.2.0" t)))
 
-;; csvdt.el's own commentary, the READMEs and the description of the
-;; emacs-csvdt subpackage in the rpm spec say no setting names a csvdt option.
+;; csvdt.el's own commentary and the README say no setting names a csvdt
+;; option.
 ;; An obsolete one does, and is read by nothing; a live one that did would be
 ;; something the prose is then wrong about.
 (test-csvdt-check
@@ -786,26 +786,6 @@ on printing ALL PASS and exiting 0, with nothing anywhere saying that
   (test-csvdt-check "package.el can read csvdt.el as a package"
                     (if (stringp info) info (and (package-desc-p info) t))
                     t))
-
-;; And the version it carries is csvdt's own.  The README's reason for having
-;; no separate version ("the copy next to a given csvdt is the one that
-;; matches it") is the reason this header has to track the crate rather than
-;; drift on its own, the same bargain the RPM spec's Version is held to in CI.
-(let* ((crate (with-temp-buffer
-                (insert-file-contents
-                 (expand-file-name "../Cargo.toml" test-csvdt-directory))
-                (goto-char (point-min))
-                (and (re-search-forward "^version = \"\\([^\"]+\\)\"" nil t)
-                     (match-string 1))))
-       (package (with-temp-buffer
-                  (insert-file-contents
-                   (expand-file-name "csvdt.el" test-csvdt-directory))
-                  (goto-char (point-min))
-                  (and (re-search-forward "^;; Version: *\\(.+\\)$" nil t)
-                       (string-trim (match-string 1))))))
-  (test-csvdt-check "csvdt.el's Version header is the crate's version"
-                    (list crate package)
-                    (list crate crate)))
 
 ;;; No option name is written down in the package, beyond those
 
