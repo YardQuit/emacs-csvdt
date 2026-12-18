@@ -679,8 +679,8 @@ nothing can be lost to a mistaken argument.
 test/run-tests.sh          # the tests drive a real csvdt, the one on the PATH
 ```
 
-They run in CI on every push to `master` and `slave` and on every pull
-request, against a released csvdt checked by its SHA-256.
+They run in CI on every push to `master` and on every pull request, with
+`checks/run-checks.sh`, against a released csvdt checked by its SHA-256.
 
 `run-tests.sh` byte-compiles `csvdt.el` treating **any warning as a failure**,
 then runs the checks listed below under `emacs -Q --batch`. It ends with
