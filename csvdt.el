@@ -4,7 +4,7 @@
 
 ;; Author: Michael A Jones <yardquit@pm.me>
 ;; Maintainer: Michael A Jones <yardquit@pm.me>
-;; URL: https://github.com/YardQuit/csvdt
+;; URL: https://github.com/YardQuit/emacs-csvdt
 ;; Version: 1.4.1
 ;; Package-Requires: ((emacs "27.1"))
 ;; SPDX-License-Identifier: GPL-3.0-or-later

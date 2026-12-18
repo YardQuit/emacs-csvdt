@@ -1,6 +1,9 @@
-# csvdt.el
+# emacs-csvdt
 
-An Emacs front end for `csvdt`, meant to sit alongside `csv-mode`.
+An Emacs front end for [csvdt](https://github.com/Tuatara-Editor/tuatara-csvdt),
+meant to sit alongside `csv-mode`. It needs Emacs 27.1 or later and csvdt
+1.2.0 or later on the `PATH`, which reads the lines of a selection with
+`--lines`.
 
 ## Staying in step with csvdt
 
@@ -32,28 +35,20 @@ its own, and a value written separately is refused with the joined form shown.
 
 ## Setup
 
-On Fedora, RHEL or CentOS Stream it is a package. It has to be named in the
-same command as the csvdt it belongs to: the subpackage requires that exact
-version-release, and `dnf` has nowhere to resolve that from when the packages
-are given as URLs rather than out of a repository.
-
-```bash
-sudo dnf install \
-  https://github.com/YardQuit/csvdt/releases/download/rpm-release/csvdt.x86_64.rpm \
-  https://github.com/YardQuit/csvdt/releases/download/rpm-release/emacs-csvdt.noarch.rpm
-```
-
-That installs `csvdt.el` where Emacs already looks and an autoload file in
-`site-start.d`, so every command below is there with no `require` and no
-`load-path` line. `rpm-release` is the newest released version, rebuilt each
-month; a version's own release page carries the same two packages as that
-version was published with, and either page works as long as both URLs name
-the same one; the dependency is on an exact version-release.
-
-Otherwise, from a checkout:
+From this repository, with Emacs 29.1 or later:
 
 ```elisp
-(add-to-list 'load-path "/path/to/csvdt/emacs")
+M-x package-vc-install RET https://github.com/YardQuit/emacs-csvdt RET
+```
+
+That installs `csvdt.el`, compiles it, and writes its autoloads, so every
+command below is there with no `require` and no `load-path` line.
+`M-x package-vc-upgrade` brings it up to date.
+
+Or from a checkout:
+
+```elisp
+(add-to-list 'load-path "/path/to/emacs-csvdt")
 (require 'csvdt)
 
 ;; optional: bind the command map somewhere
@@ -69,27 +64,22 @@ like `"./target/release/csvdt"`) means that file, resolved against
 risky local variables: when a CSV file sets one in its local variables
 block, Emacs asks first, since the file could name a program to run.
 
-Or install it as a package, which is what the `;;;###autoload` cookies in it
-are for; the commands are then there without `require`:
+Or install the file as a package, which is what the `;;;###autoload` cookies
+in it are for; the commands are then there without `require`:
 
 ```elisp
-M-x package-install-file RET /path/to/csvdt/emacs/csvdt.el RET
+M-x package-install-file RET /path/to/emacs-csvdt/csvdt.el RET
 ```
 
-`csvdt.el` is not versioned separately; it lives in the csvdt repository
-because the two share a contract, so the copy next to a given csvdt is the one
-that matches it. Its `Version:` header says exactly that: it carries csvdt's
-own version, and a test fails if the two drift apart, the same bargain the RPM
-spec's `Version` is held to. It works against older binaries anyway; see
-below.
+`csvdt.el` has a version of its own, in its `Version:` header. It asks csvdt
+what its options are rather than knowing them, so a newer csvdt needs no new
+`csvdt.el`, and it works against older binaries too; see below.
 
 ### Byte-compiling, and when it is worth it
 
-Nothing here ships byte-compiled. The RPM installs `csvdt.el` as source
-deliberately: an `.elc` is tied to the Emacs that produced it, which is why an
-Emacs add-on usually pins a version, and the subpackage would stop being
-`noarch` the moment it carried one. From a checkout the same is true, so
-however it is installed, the commands run interpreted unless you compile them
+Nothing here ships byte-compiled: an `.elc` is tied to the Emacs that
+produced it. `package-vc-install` and `package-install-file` compile as they
+install; from a checkout the commands run interpreted unless you compile them
 yourself.
 
 Whether that is worth doing depends on which path a run takes. Measured on a
@@ -114,7 +104,7 @@ whole selection. The time follows the number of ranges, not that number times
 the size of the file. Compiling is worth about a third of the busy time, so
 compile if you bank lines, and do not expect a large file to speed up.
 
-Byte-compiling is also a check. `run-tests.sh` compiles as a gate and treats
+Byte-compiling is also a check. `test/run-tests.sh` compiles as a gate and treats
 any warning as a failure, so a release compiles clean; a warning against your
 own Emacs is worth reporting.
 
@@ -686,16 +676,15 @@ nothing can be lost to a mistaken argument.
 ## Tests
 
 ```bash
-cargo build --release      # the tests drive a real csvdt
-emacs/run-tests.sh
+test/run-tests.sh          # the tests drive a real csvdt, the one on the PATH
 ```
 
-Both run in CI on every pull request, and on `master`, along with `cargo test`
-on Linux, macOS and Windows.
+They run in CI on every push to `master` and `slave` and on every pull
+request, against a released csvdt checked by its SHA-256.
 
 `run-tests.sh` byte-compiles `csvdt.el` treating **any warning as a failure**,
 then runs the checks listed below under `emacs -Q --batch`. It ends with
-`ALL PASS (304 checks)`, and that count is the number worth trusting, since one
+`ALL PASS (303 checks)`, and that count is the number worth trusting, since one
 written down here goes stale the first time a check is added.
 
 The count is checked, not just printed. A run reaching fewer checks than the
@@ -707,7 +696,7 @@ exit 0. And because the line that prints the verdict is itself in that file, the
 runner insists on seeing one: a tail that stops being reached takes Emacs out at
 0 with nothing said, and that fails too.
 
-Point it at a different binary with `CSVDT=/path/to/csvdt emacs/run-tests.sh`,
+Point it at a different binary with `CSVDT=/path/to/csvdt test/run-tests.sh`,
 or a different Emacs with `EMACS=`.
 
 `run-tests.sh`'s checks use a buffer with a header and a timestamp, because a
@@ -793,7 +782,7 @@ shortfall, and a tail made unreachable exits 1 saying nothing was proven.
 There is a second runner for what batch mode cannot do:
 
 ```bash
-emacs/tty-test.sh
+test/tty-test.sh
 ```
 
 `emacs --batch` reads its own stdin, so a keyboard macro never reaches a
@@ -828,3 +817,12 @@ this file doesn't read, falls back to parsing option names out of `--help`. That
 path is exercised in the tests against a stub reporting `0.9.0` and refusing
 `--list-options`, and it produces the same set, so pointing `csvdt-executable`
 at an older build costs you the `=` hints and nothing else.
+
+## Checks
+
+`checks/run-checks.sh` runs the front end against the binary over generated
+input: see [checks/README.md](checks/README.md).
+
+## Licence
+
+GPL-3.0-or-later; see [LICENSE](LICENSE).
