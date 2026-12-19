@@ -13,10 +13,10 @@ permissions:
   contents: read
 
 # The csvdt the tests drive: a version's own release, which is never rebuilt,
-# checked by the SHA-256 its SHA256SUMS-binaries gives.
+# checked by the SHA-256 its SHA256SUMS gives.
 env:
-  CSVDT_URL: https://github.com/YardQuit/csvdt/releases/download/1.4.1/csvdt-x86_64-unknown-linux-musl
-  CSVDT_SHA256: 3d54945227315f1e1961c8258088c92a373078a92f270c5a35adbc67bc6f3948
+  CSVDT_URL: https://github.com/Tuatara-Editor/tuatara-csvdt/releases/download/1.4.3/csvdt-x86_64-unknown-linux-musl
+  CSVDT_SHA256: d5f372aed5e4c17c06ead73595a130d642623cee1018e4d9eb93b0785bd482ca
 
 jobs:
   emacs:
